@@ -6,15 +6,112 @@ import ProductDetailsPage from './pages/ProductDetailsPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import CartPage from './pages/CartPage';
-import WishListPage from './pages/WishlistPage';
+import WishlistPage from './pages/WishlistPage';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import './App.css';
+import { useState, useEffect } from 'react';
 
 function App() {
+	const getInitialCart = () => {
+		const savedCart = localStorage.getItem('cart');
+
+		if (savedCart) {
+			return JSON.parse(savedCart);
+		}
+
+		return [];
+	};
+
+	const [cart, setCart] = useState(getInitialCart);
+
+	const [wishlist, setWishlist] = useState([]);
+
+	const toggleWishlist = (product) => {
+		const isAlreadyAdded = wishlist.some((item) => item.id === product.id);
+
+		if (isAlreadyAdded) {
+			const updatedWishlist = wishlist.filter((item) => item.id !== product.id);
+
+			setWishlist(updatedWishlist);
+		} else {
+			setWishlist([...wishlist, product]);
+		}
+	};
+
+	const addToCart = (product) => {
+		const alreadyCart = cart.some((item) => item.id === product.id);
+
+		if (alreadyCart) {
+			const updatedCart = cart.map((item) => {
+				if (item.id === product.id) {
+					return {
+						...item,
+						quantity: item.quantity + 1,
+					};
+				}
+
+				return item;
+			});
+
+			setCart(updatedCart);
+			return;
+		}
+
+		const newItem = {
+			...product,
+			quantity: 1,
+		};
+		setCart([...cart, newItem]);
+	};
+
+	const increaseQuantity = (productId) => {
+		const updatedCart = cart.map((item) => {
+			if (item.id === productId) {
+				return {
+					...item,
+					quantity: item.quantity + 1,
+				};
+			}
+			return item;
+		});
+
+		setCart(updatedCart);
+	};
+
+	const decreaseQuantity = (productId) => {
+		const item = cart.find((item) => item.id === productId);
+
+		if (item.quantity === 1) {
+			const updatedCart = cart.filter((item) => item.id !== productId);
+			setCart(updatedCart);
+			return;
+		}
+
+		const updatedCart = cart.map((item) => {
+			if (item.id === productId) {
+				return {
+					...item,
+					quantity: item.quantity - 1,
+				};
+			}
+			return item;
+		});
+
+		setCart(updatedCart);
+	};
+
+	useEffect(() => {
+		localStorage.setItem('cart', JSON.stringify(cart));
+	}, [cart]);
+
+	const cartCount = cart.reduce((total, item) => {
+		return total + item.quantity;
+	}, 0);
+
 	return (
 		<>
 			<BrowserRouter>
-				<Navbar />
+				<Navbar cartCount={cartCount} />
 				<Routes>
 					<Route
 						path="/"
@@ -22,7 +119,12 @@ function App() {
 					/>
 					<Route
 						path="/products"
-						element={<ProductsPage />}
+						element={
+							<ProductsPage
+								addToCart={addToCart}
+								toggleWishlist={toggleWishlist}
+							/>
+						}
 					/>
 					<Route
 						path="/product/:id"
@@ -38,11 +140,22 @@ function App() {
 					/>
 					<Route
 						path="/cart"
-						element={<CartPage />}
+						element={
+							<CartPage
+								cart={cart}
+								increaseQuantity={increaseQuantity}
+								decreaseQuantity={decreaseQuantity}
+							/>
+						}
 					/>
 					<Route
 						path="/wishlist"
-						element={<WishListPage />}
+						element={
+							<WishlistPage
+								wishlist={wishlist}
+								toggleWishlist={toggleWishlist}
+							/>
+						}
 					/>
 				</Routes>
 				<Footer />

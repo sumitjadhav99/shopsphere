@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import '../styles/Navbar.css';
 
-const Navbar = () => {
+const Navbar = ({ cartCount }) => {
 	return (
 		<nav className="navbar">
 			<Link
@@ -30,7 +30,7 @@ const Navbar = () => {
 						<Link
 							to="/cart"
 							className="nav-link">
-							Cart
+							Cart ({cartCount})
 						</Link>
 					</li>
 					<li>
