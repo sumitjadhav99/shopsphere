@@ -15,3 +15,43 @@
     text-decoration: none;
     color: black;
 }
+
+.nav-menu {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.hamburger {
+    display: none;
+}
+
+@media (max-width: 480px) {
+    .hamburger {
+        display: block;
+    }
+
+    .nav-menu {
+        display: none;
+    }
+
+    .nav-menu.open {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        width: 100%;
+    }
+
+    .nav-links,
+    .auth-links {
+        flex-direction: column;
+        gap: 12px;
+        padding-left: 0;
+        margin: 0;
+    }
+
+    .navbar {
+        flex-wrap: wrap;
+    }
+
+}
