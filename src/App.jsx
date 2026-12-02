@@ -24,7 +24,17 @@ function App() {
 
 	const [cart, setCart] = useState(getInitialCart);
 
-	const [wishlist, setWishlist] = useState([]);
+	const getInitialWishlist = () => {
+		const savedWishlist = localStorage.getItem('wishlist')
+
+		if (savedWishlist) {
+			return JSON.parse(savedWishlist)
+		}
+
+		return []
+	}
+
+	const [wishlist, setWishlist] = useState(getInitialWishlist);
 
 	const toggleWishlist = (product) => {
 		const isAlreadyAdded = wishlist.some((item) => item.id === product.id);
@@ -120,6 +130,11 @@ function App() {
 	const cartCount = cart.reduce((total, item) => {
 		return total + item.quantity;
 	}, 0);
+
+	useEffect(() => {
+		localStorage.setItem('wishlist', JSON.stringify(wishlist))
+
+	}, [wishlist])
 
 	return (
 		<>
