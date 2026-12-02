@@ -72,6 +72,24 @@
     background-color: #1d4ed8;
 }
 
+.stock-status {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.out-of-stock {
+    color: #dc2626;
+}
+
+.in-stock {
+    color: #16a34a;
+}
+
+.product-button:disabled {
+    background-color: #9ca3af;
+    cursor: not-allowed;
+}
+
 /* Tablet */
 @media (max-width: 768px) {
     .products {

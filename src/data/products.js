@@ -5,6 +5,7 @@ const products = [
 		price: 2999,
 		rating: 4.5,
 		image: 'https://picsum.photos/300?random=1',
+		stock: 0,
 	},
 	{
 		id: 2,
@@ -12,6 +13,7 @@ const products = [
 		price: 1499,
 		rating: 4.3,
 		image: 'https://picsum.photos/300?random=2',
+		stock: 10,
 	},
 	{
 		id: 3,
@@ -19,6 +21,7 @@ const products = [
 		price: 3999,
 		rating: 4.7,
 		image: 'https://picsum.photos/300?random=3',
+		stock: 8,
 	},
 	{
 		id: 4,
@@ -26,6 +29,7 @@ const products = [
 		price: 5999,
 		rating: 4.4,
 		image: 'https://picsum.photos/300?random=4',
+		stock: 5,
 	},
 	{
 		id: 5,
@@ -33,6 +37,7 @@ const products = [
 		price: 2499,
 		rating: 4.6,
 		image: 'https://picsum.photos/300?random=5',
+		stock: 4,
 	},
 	{
 		id: 6,
@@ -40,6 +45,7 @@ const products = [
 		price: 1899,
 		rating: 4.2,
 		image: 'https://picsum.photos/300?random=6',
+		stock: 9,
 	},
 	{
 		id: 7,
@@ -47,6 +53,7 @@ const products = [
 		price: 999,
 		rating: 4.1,
 		image: 'https://picsum.photos/300?random=7',
+		stock: 3,
 	},
 	{
 		id: 8,
@@ -54,6 +61,7 @@ const products = [
 		price: 7499,
 		rating: 4.8,
 		image: 'https://picsum.photos/300?random=8',
+		stock: 2,
 	},
 ];
 
