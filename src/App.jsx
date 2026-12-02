@@ -44,6 +44,11 @@ function App() {
 		if (alreadyCart) {
 			const updatedCart = cart.map((item) => {
 				if (item.id === product.id) {
+					if (item.quantity >= product.stock) {
+						alert('Maximum available stock reached');
+						return item;
+					}
+
 					return {
 						...item,
 						quantity: item.quantity + 1,
@@ -67,11 +72,19 @@ function App() {
 	const increaseQuantity = (productId) => {
 		const updatedCart = cart.map((item) => {
 			if (item.id === productId) {
+				if (item.quantity >= item.stock) {
+					alert(
+						`Sorry! Only ${item.stock} units of this product are available.`,
+					);
+					return item;
+				}
+
 				return {
 					...item,
 					quantity: item.quantity + 1,
 				};
 			}
+
 			return item;
 		});
 
