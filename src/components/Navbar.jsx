@@ -8,7 +8,7 @@ const Navbar = ({ cartCount }) => {
 
 	useEffect(() => {
 		const handleResize = () => {
-			if (window.innerWidth > 480) {
+			if (window.innerWidth > 768) {
 				setIsMenuOpen(false);
 			}
 		};
