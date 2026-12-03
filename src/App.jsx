@@ -25,14 +25,14 @@ function App() {
 	const [cart, setCart] = useState(getInitialCart);
 
 	const getInitialWishlist = () => {
-		const savedWishlist = localStorage.getItem('wishlist')
+		const savedWishlist = localStorage.getItem('wishlist');
 
 		if (savedWishlist) {
-			return JSON.parse(savedWishlist)
+			return JSON.parse(savedWishlist);
 		}
 
-		return []
-	}
+		return [];
+	};
 
 	const [wishlist, setWishlist] = useState(getInitialWishlist);
 
@@ -132,63 +132,64 @@ function App() {
 	}, 0);
 
 	useEffect(() => {
-		localStorage.setItem('wishlist', JSON.stringify(wishlist))
-
-	}, [wishlist])
+		localStorage.setItem('wishlist', JSON.stringify(wishlist));
+	}, [wishlist]);
 
 	return (
-		<>
+		<div className="app-layout">
 			<BrowserRouter>
 				<Navbar cartCount={cartCount} />
-				<Routes>
-					<Route
-						path="/"
-						element={<HomePage />}
-					/>
-					<Route
-						path="/products"
-						element={
-							<ProductsPage
-								addToCart={addToCart}
-								toggleWishlist={toggleWishlist}
-							/>
-						}
-					/>
-					<Route
-						path="/product/:id"
-						element={<ProductDetailsPage />}
-					/>
-					<Route
-						path="/login"
-						element={<LoginPage />}
-					/>
-					<Route
-						path="/register"
-						element={<RegisterPage />}
-					/>
-					<Route
-						path="/cart"
-						element={
-							<CartPage
-								cart={cart}
-								increaseQuantity={increaseQuantity}
-								decreaseQuantity={decreaseQuantity}
-							/>
-						}
-					/>
-					<Route
-						path="/wishlist"
-						element={
-							<WishlistPage
-								wishlist={wishlist}
-								toggleWishlist={toggleWishlist}
-							/>
-						}
-					/>
-				</Routes>
+				<main className="app-main">
+					<Routes>
+						<Route
+							path="/"
+							element={<HomePage />}
+						/>
+						<Route
+							path="/products"
+							element={
+								<ProductsPage
+									addToCart={addToCart}
+									toggleWishlist={toggleWishlist}
+								/>
+							}
+						/>
+						<Route
+							path="/product/:id"
+							element={<ProductDetailsPage />}
+						/>
+						<Route
+							path="/login"
+							element={<LoginPage />}
+						/>
+						<Route
+							path="/register"
+							element={<RegisterPage />}
+						/>
+						<Route
+							path="/cart"
+							element={
+								<CartPage
+									cart={cart}
+									increaseQuantity={increaseQuantity}
+									decreaseQuantity={decreaseQuantity}
+								/>
+							}
+						/>
+						<Route
+							path="/wishlist"
+							element={
+								<WishlistPage
+									wishlist={wishlist}
+									toggleWishlist={toggleWishlist}
+								/>
+							}
+						/>
+					</Routes>
+				</main>
 				<Footer />
 			</BrowserRouter>
-		</>
+		</div>
 	);
 }
 

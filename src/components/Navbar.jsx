@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import '../styles/Navbar.css';
 import { useState, useEffect } from 'react';
 
+
 const Navbar = ({ cartCount }) => {
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
 
