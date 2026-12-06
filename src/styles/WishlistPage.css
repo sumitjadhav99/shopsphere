@@ -15,3 +15,36 @@
     border: 1px solid #e2e8f0;
     border-radius: 8px;
 }
+
+.wishlist-item button {
+    padding: 8px 14px;
+    background-color: #ef4444;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.2s ease;
+}
+
+.wishlist-item button:hover {
+    background-color: #dc2626;
+}
+
+.empty-wishlist {
+    text-align: center;
+    margin: 60px 0;
+    font-size: 24px;
+    color: #64748b;
+}
+
+@media (max-width: 480px) {
+    .wishlist-item {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .wishlist-item button {
+        margin-left: auto;
+    }
+}

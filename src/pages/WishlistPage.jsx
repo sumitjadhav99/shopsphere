@@ -4,7 +4,7 @@ const WishlistPage = ({ wishlist, toggleWishlist }) => {
 	return (
 		<>
 			{wishlist.length === 0 ? (
-				<p>Your wishlist is empty.</p>
+				<p className="empty-wishlist">Your wishlist is empty.</p>
 			) : (
 				wishlist.map((product) => (
 					<div className="wishlist-item" key={product.id}>
