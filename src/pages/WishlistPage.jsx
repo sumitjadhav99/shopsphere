@@ -1,3 +1,5 @@
+import "../styles/WishlistPage.css"
+
 const WishlistPage = ({ wishlist, toggleWishlist }) => {
 	return (
 		<>
@@ -5,11 +7,15 @@ const WishlistPage = ({ wishlist, toggleWishlist }) => {
 				<p>Your wishlist is empty.</p>
 			) : (
 				wishlist.map((product) => (
-					<div key={product.id}>
+					<div className="wishlist-item" key={product.id}>
+						<img
+							className="wishlist-product-img"
+							src={product.image}
+							alt={product.name}
+						/>
 						<p>{product.name}</p>
-            <p>{product.price}</p>
-            <img src={product.image} alt={product.name} />
-            <button onClick={() =>toggleWishlist(product)}>Remove</button>
+						<p>₹{product.price}</p>
+						<button onClick={() => toggleWishlist(product)}>Remove</button>
 					</div>
 				))
 			)}

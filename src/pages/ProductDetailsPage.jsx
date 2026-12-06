@@ -1,7 +1,7 @@
 import { useParams } from 'react-router-dom';
 import products from '../data/products.js';
 
-const ProductDetailsPage = () => {
+const ProductDetailsPage = ({ addToCart, toggleWishlist }) => {
 	const { id } = useParams();
 	const productId = Number(id);
 
@@ -13,10 +13,19 @@ const ProductDetailsPage = () => {
 
 	return (
 		<div>
-      <img src={product.image} alt={product.name} />
+			<img
+				src={product.image}
+				alt={product.name}
+			/>
 			<h2>{product.name}</h2>
 			<p>{product.price}</p>
 			<p>{product.rating}</p>
+			<button onClick={() => toggleWishlist(product)}>Add to Wishlist</button>
+			<button
+				disabled={product.stock === 0}
+				onClick={() => addToCart(product)}>
+				Add to Cart
+			</button>
 		</div>
 	);
 };

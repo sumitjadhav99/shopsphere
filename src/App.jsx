@@ -156,7 +156,12 @@ function App() {
 						/>
 						<Route
 							path="/product/:id"
-							element={<ProductDetailsPage />}
+							element={
+								<ProductDetailsPage
+									addToCart={addToCart}
+									toggleWishlist={toggleWishlist}
+								/>
+							}
 						/>
 						<Route
 							path="/login"
