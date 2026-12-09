@@ -1,11 +1,18 @@
 import { Link } from 'react-router-dom';
 import '../styles/Navbar.css';
 import { useState, useEffect } from 'react';
+import { supabase } from '../lib/supabase.js';
 
-
-const Navbar = ({ cartCount }) => {
+const Navbar = ({ cartCount, user }) => {
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
 
+	const handleLogout = async () => {
+		const { error } = await supabase.auth.signOut();
+
+		if (error) {
+			alert(error.message);
+		}
+	}
 	useEffect(() => {
 		const handleResize = () => {
 			if (window.innerWidth > 768) {
@@ -69,20 +76,37 @@ const Navbar = ({ cartCount }) => {
 
 				<div>
 					<ul className="auth-links">
-						<li>
-							<Link
-								to="/login"
-								className="nav-link">
-								Login
-							</Link>
-						</li>
-						<li>
-							<Link
-								to="/register"
-								className="nav-link">
-								Register
-							</Link>
-						</li>
+						{user ? (
+							<>
+								<li>
+									<span className="nav-link">{user.email}</span>
+								</li>
+								<li>
+									<button
+										className="nav-link"
+										type="button" onClick={handleLogout}>
+										Logout
+									</button>
+								</li>
+							</>
+						) : (
+							<>
+								<li>
+									<Link
+										to="/login"
+										className="nav-link">
+										Login
+									</Link>
+								</li>
+								<li>
+									<Link
+										to="/register"
+										className="nav-link">
+										Register
+									</Link>
+								</li>
+							</>
+						)}
 					</ul>
 				</div>
 			</div>

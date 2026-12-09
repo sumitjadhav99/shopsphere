@@ -166,7 +166,7 @@ function App() {
 	return (
 		<div className="app-layout">
 			<BrowserRouter>
-				<Navbar cartCount={cartCount} />
+				<Navbar cartCount={cartCount} user={user} />
 				<main className="app-main">
 					<Routes>
 						<Route
