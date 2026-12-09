@@ -11,6 +11,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import './App.css';
 import { useState, useEffect } from 'react';
 import { supabase } from './lib/supabase.js';
+import ProtectedRoute from './components/ProtectedRoute.jsx';
 
 function App() {
 	const getInitialCart = () => {
@@ -39,7 +40,14 @@ function App() {
 
 	const [user, setUser] = useState(null);
 
+	const [isAuthLoading, setIsAuthLoading] = useState(true);
+
 	const toggleWishlist = (product) => {
+		if (!user) {
+			alert('Please log in to use your wishlist.');
+			return;
+		}
+		
 		const isAlreadyAdded = wishlist.some((item) => item.id === product.id);
 
 		if (isAlreadyAdded) {
@@ -52,6 +60,11 @@ function App() {
 	};
 
 	const addToCart = (product) => {
+		if (!user) {
+			alert('Please log in to add products to your cart.');
+			return;
+		}
+
 		const alreadyCart = cart.some((item) => item.id === product.id);
 
 		if (alreadyCart) {
@@ -144,6 +157,7 @@ function App() {
 
 			if (error) {
 				alert(error.message);
+				setIsAuthLoading(false);
 				return;
 			}
 
@@ -155,18 +169,22 @@ function App() {
 		const { data: authListener } = supabase.auth.onAuthStateChange(
 			(event, session) => {
 				setUser(session?.user ?? null);
+				setIsAuthLoading(false);
 			},
 		);
 
 		return () => {
 			authListener.subscription.unsubscribe();
-		}
+		};
 	}, []);
 
 	return (
 		<div className="app-layout">
 			<BrowserRouter>
-				<Navbar cartCount={cartCount} user={user} />
+				<Navbar
+					cartCount={cartCount}
+					user={user}
+				/>
 				<main className="app-main">
 					<Routes>
 						<Route
@@ -202,20 +220,28 @@ function App() {
 						<Route
 							path="/cart"
 							element={
-								<CartPage
-									cart={cart}
-									increaseQuantity={increaseQuantity}
-									decreaseQuantity={decreaseQuantity}
-								/>
+								<ProtectedRoute
+									user={user}
+									isAuthLoading={isAuthLoading}>
+									<CartPage
+										cart={cart}
+										increaseQuantity={increaseQuantity}
+										decreaseQuantity={decreaseQuantity}
+									/>
+								</ProtectedRoute>
 							}
 						/>
 						<Route
 							path="/wishlist"
 							element={
-								<WishlistPage
-									wishlist={wishlist}
-									toggleWishlist={toggleWishlist}
-								/>
+								<ProtectedRoute
+									user={user}
+									isAuthLoading={isAuthLoading}>
+									<WishlistPage
+										wishlist={wishlist}
+										toggleWishlist={toggleWishlist}
+									/>
+								</ProtectedRoute>
 							}
 						/>
 					</Routes>
