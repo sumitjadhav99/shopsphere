@@ -22,6 +22,7 @@ const ProductDetailsPage = ({ addToCart, toggleWishlist }) => {
 			<div className="product-details-info">
 				<h2>{product.name}</h2>
 				<p>{product.price}</p>
+				{product.stock === 0 ? <p>Out of Stock</p> : <p>In stock: {product.stock} units</p>}
 				<p>{product.rating}</p>
 				<button onClick={() => toggleWishlist(product)}>Add to Wishlist</button>
 				<button

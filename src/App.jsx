@@ -10,6 +10,7 @@ import WishlistPage from './pages/WishlistPage';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import './App.css';
 import { useState, useEffect } from 'react';
+import { supabase } from './lib/supabase.js';
 
 function App() {
 	const getInitialCart = () => {
@@ -35,6 +36,8 @@ function App() {
 	};
 
 	const [wishlist, setWishlist] = useState(getInitialWishlist);
+
+	const [user, setUser] = useState(null);
 
 	const toggleWishlist = (product) => {
 		const isAlreadyAdded = wishlist.some((item) => item.id === product.id);
@@ -134,6 +137,31 @@ function App() {
 	useEffect(() => {
 		localStorage.setItem('wishlist', JSON.stringify(wishlist));
 	}, [wishlist]);
+
+	useEffect(() => {
+		const checkSession = async () => {
+			const { data, error } = await supabase.auth.getSession();
+
+			if (error) {
+				alert(error.message);
+				return;
+			}
+
+			setUser(data.session?.user ?? null);
+		};
+
+		checkSession();
+
+		const { data: authListener } = supabase.auth.onAuthStateChange(
+			(event, session) => {
+				setUser(session?.user ?? null);
+			},
+		);
+
+		return () => {
+			authListener.subscription.unsubscribe();
+		}
+	}, []);
 
 	return (
 		<div className="app-layout">

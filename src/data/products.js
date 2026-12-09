@@ -4,7 +4,7 @@ const products = [
 		name: 'Wireless Headphones',
 		price: 2999,
 		rating: 4.5,
-		image: './images/headphones.jpg',
+		image: '/images/headphones.jpg',
 		stock: 0,
 	},
 	{
@@ -12,7 +12,7 @@ const products = [
 		name: 'Gaming Mouse',
 		price: 1499,
 		rating: 4.3,
-		image: './images/gaming-mouse.jpg',
+		image: '/images/gaming-mouse.jpg',
 		stock: 10,
 	},
 	{
@@ -20,7 +20,7 @@ const products = [
 		name: 'Mechanical Keyboard',
 		price: 3999,
 		rating: 4.7,
-		image: './images/mechanical-keyboard.jpg',
+		image: '/images/mechanical-keyboard.jpg',
 		stock: 8,
 	},
 	{
@@ -28,7 +28,7 @@ const products = [
 		name: 'Smart Watch',
 		price: 5999,
 		rating: 4.4,
-		image: './images/smart-watch.jpg',
+		image: '/images/smart-watch.jpg',
 		stock: 5,
 	},
 	{
@@ -36,7 +36,7 @@ const products = [
 		name: 'Bluetooth Speaker',
 		price: 2499,
 		rating: 4.6,
-		image: './images/bluetooth-speaker.jpg',
+		image: '/images/bluetooth-speaker.jpg',
 		stock: 4,
 	},
 	{
@@ -44,7 +44,7 @@ const products = [
 		name: 'Laptop Backpack',
 		price: 1899,
 		rating: 4.2,
-		image: './images/laptop-backpack.jpg',
+		image: '/images/laptop-backpack.jpg',
 		stock: 9,
 	},
 	{
@@ -52,7 +52,7 @@ const products = [
 		name: 'USB-C Hub',
 		price: 999,
 		rating: 4.1,
-		image: './images/usb-c-hub.jpg',
+		image: '/images/usb-c-hub.jpg',
 		stock: 3,
 	},
 	{
@@ -60,7 +60,7 @@ const products = [
 		name: 'Portable SSD',
 		price: 7499,
 		rating: 4.8,
-		image: './images/portable-ssd.jpg',
+		image: '/images/portable-ssd.jpg',
 		stock: 2,
 	},
 ];

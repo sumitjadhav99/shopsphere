@@ -1,19 +1,31 @@
 import { useState } from 'react';
 import '../styles/LoginPage.css';
+import { supabase } from '../lib/supabase.js';
 
 const LoginPage = () => {
 	const [email, setEmail] = useState('');
 	const [password, setPassword] = useState('');
 	const [isLoggedIn, setIsLoggedIn] = useState(false);
 
-	const handleSubmit = (e) => {
+	const handleSubmit = async (e) => {
 		e.preventDefault();
 		if (email === '' || password === '') {
 			alert('Please enter email and password');
 			return;
 		}
+
+		const { data, error } = await supabase.auth.signInWithPassword({
+			email,
+			password,
+		});
+
+		if (error) {
+			alert(error.message);
+			return;
+		}
+
 		setIsLoggedIn(true);
-		console.log('Login Successful!');
+		console.log('Login Successful!', data.user);
 	};
 
 	const handleLogout = () => {
@@ -28,7 +40,11 @@ const LoginPage = () => {
 				{isLoggedIn ? (
 					<>
 						<h2 className="welcome-heading">Welcome back!</h2>
-						<button className="logout-button" onClick={handleLogout}>Logout</button>
+						<button
+							className="logout-button"
+							onClick={handleLogout}>
+							Logout
+						</button>
 					</>
 				) : (
 					<>
