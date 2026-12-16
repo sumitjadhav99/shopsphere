@@ -46,24 +46,84 @@ function App() {
 
 	const [wishlist, setWishlist] = useState([]);
 
+	const fetchWishlist = async (userId) => {
+		const { data, error } = await supabase
+			.from('wishlist_items')
+			.select('*')
+			.eq('user_id', userId);
+
+		if (error) {
+			alert(error.message);
+			return;
+		}
+
+		const wishListProducts = data
+			.map((item) => {
+				const product = getProductById(item.product_id);
+
+				if (!product) return null;
+
+				return {
+					...product,
+				};
+			})
+			.filter(Boolean);
+
+		return wishListProducts;
+	};
+
 	const [user, setUser] = useState(null);
 
 	const [isAuthLoading, setIsAuthLoading] = useState(true);
 
-	const toggleWishlist = (product) => {
+	const toggleWishlist = async (product) => {
 		if (!user) {
 			alert('Please log in to use your wishlist.');
 			return;
 		}
 
-		const isAlreadyAdded = wishlist.some((item) => item.id === product.id);
+		const { data: existingItem, error } = await supabase
+			.from('wishlist_items')
+			.select('*')
+			.eq('user_id', user.id)
+			.eq('product_id', product.id)
+			.maybeSingle();
+
+		if (error) {
+			alert(error.message);
+			return;
+		}
+
+		const isAlreadyAdded = !!existingItem;
 
 		if (isAlreadyAdded) {
-			const updatedWishlist = wishlist.filter((item) => item.id !== product.id);
+			const { error } = await supabase
+				.from('wishlist_items')
+				.delete()
+				.eq('id', existingItem.id);
 
-			setWishlist(updatedWishlist);
+			if (error) {
+				alert(error.message);
+				return;
+			}
 		} else {
-			setWishlist([...wishlist, product]);
+			const { error } = await supabase.from('wishlist_items').insert({
+				user_id: user.id,
+				product_id: product.id,
+			});
+
+			if (error) {
+				alert(error.message);
+				return;
+			}
+		}
+
+		fetchWishlist(user.id);
+
+		const updatedWishlist = await fetchWishlist(user.id);
+
+		if (updatedWishlist !== null) {
+			setWishlist(updatedWishlist);
 		}
 	};
 
@@ -73,62 +133,59 @@ function App() {
 			return;
 		}
 
-		 const { data: existingItem, error: fetchError } = await supabase
-        .from('cart_items')
-        .select('*')
-        .eq('user_id', user.id)
-        .eq('product_id', product.id)
-        .maybeSingle();
+		const { data: existingItem, error: fetchError } = await supabase
+			.from('cart_items')
+			.select('*')
+			.eq('user_id', user.id)
+			.eq('product_id', product.id)
+			.maybeSingle();
 
-    	if (fetchError) {
-        alert(fetchError.message);
-        return;
-    	}
+		if (fetchError) {
+			alert(fetchError.message);
+			return;
+		}
 
-    	// If product already exists, increase its quantity
-    	if (existingItem) {
-        if (existingItem.quantity >= product.stock) {
-            alert('Maximum available stock reached');
-            return;
-        }
+		// If product already exists, increase its quantity
+		if (existingItem) {
+			if (existingItem.quantity >= product.stock) {
+				alert('Maximum available stock reached');
+				return;
+			}
 
-        const { error } = await supabase
-            .from('cart_items')
-            .update({
-                quantity: existingItem.quantity + 1,
-            })
-            .eq('id', existingItem.id);
+			const { error } = await supabase
+				.from('cart_items')
+				.update({
+					quantity: existingItem.quantity + 1,
+				})
+				.eq('id', existingItem.id);
 
-        if (error) {
-            alert(error.message);
-            return;
-        }
-   		 } else {
-        // If product doesn't exist, insert a new record
-        if (product.stock < 1) {
-            alert('This product is out of stock.');
-            return;
-        }
+			if (error) {
+				alert(error.message);
+				return;
+			}
+		} else {
+			// If product doesn't exist, insert a new record
+			if (product.stock < 1) {
+				alert('This product is out of stock.');
+				return;
+			}
 
-        const { error } = await supabase
-            .from('cart_items')
-            .insert({
-                user_id: user.id,
-                product_id: product.id,
-                quantity: 1,
-            });
+			const { error } = await supabase.from('cart_items').insert({
+				user_id: user.id,
+				product_id: product.id,
+				quantity: 1,
+			});
 
-        if (error) {
-            alert(error.message);
-            return;
-        }
-    }
+			if (error) {
+				alert(error.message);
+				return;
+			}
+		}
 
-    // Fetch updated cart from Supabase
-    const updatedCart = await fetchCart(user.id);
-    setCart(updatedCart);
-};
-	
+		// Fetch updated cart from Supabase
+		const updatedCart = await fetchCart(user.id);
+		setCart(updatedCart);
+	};
 
 	const increaseQuantity = (productId) => {
 		const updatedCart = cart.map((item) => {
@@ -195,6 +252,11 @@ function App() {
 
 		const { data: authListener } = supabase.auth.onAuthStateChange(
 			(event, session) => {
+				if (event === 'SIGNED_OUT') {
+					setCart([]);
+					setWishlist([]);
+				}
+
 				setUser(session?.user ?? null);
 				setIsAuthLoading(false);
 			},
@@ -221,6 +283,27 @@ function App() {
 		};
 
 		loadCart();
+
+		return () => {
+			ignore = true;
+		};
+	}, [user, isAuthLoading]);
+
+	useEffect(() => {
+		if (isAuthLoading || !user) {
+			return;
+		}
+
+		let ignore = false;
+
+		const loadWishlist = async () => {
+			const wishlistProducts = await fetchWishlist(user.id);
+
+			if (!ignore && wishlistProducts !== null) {
+				setWishlist(wishlistProducts);
+			}
+		};
+		loadWishlist();
 
 		return () => {
 			ignore = true;
