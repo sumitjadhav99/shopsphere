@@ -12,31 +12,39 @@ import './App.css';
 import { useState, useEffect } from 'react';
 import { supabase } from './lib/supabase.js';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
+import getProductById from './utils/getProductById';
 
 function App() {
-	const getInitialCart = () => {
-		const savedCart = localStorage.getItem('cart');
+	const [cart, setCart] = useState([]);
 
-		if (savedCart) {
-			return JSON.parse(savedCart);
+	const fetchCart = async (userId) => {
+		const { data, error } = await supabase
+			.from('cart_items')
+			.select('*')
+			.eq('user_id', userId);
+
+		if (error) {
+			alert(error.message);
+			return;
 		}
 
-		return [];
+		const cartProducts = data
+			.map((item) => {
+				const product = getProductById(item.product_id);
+
+				if (!product) return null;
+
+				return {
+					...product,
+					quantity: item.quantity,
+				};
+			})
+			.filter(Boolean);
+
+		return cartProducts;
 	};
 
-	const [cart, setCart] = useState(getInitialCart);
-
-	const getInitialWishlist = () => {
-		const savedWishlist = localStorage.getItem('wishlist');
-
-		if (savedWishlist) {
-			return JSON.parse(savedWishlist);
-		}
-
-		return [];
-	};
-
-	const [wishlist, setWishlist] = useState(getInitialWishlist);
+	const [wishlist, setWishlist] = useState([]);
 
 	const [user, setUser] = useState(null);
 
@@ -47,7 +55,7 @@ function App() {
 			alert('Please log in to use your wishlist.');
 			return;
 		}
-		
+
 		const isAlreadyAdded = wishlist.some((item) => item.id === product.id);
 
 		if (isAlreadyAdded) {
@@ -59,41 +67,68 @@ function App() {
 		}
 	};
 
-	const addToCart = (product) => {
+	const addToCart = async (product) => {
 		if (!user) {
 			alert('Please log in to add products to your cart.');
 			return;
 		}
 
-		const alreadyCart = cart.some((item) => item.id === product.id);
+		 const { data: existingItem, error: fetchError } = await supabase
+        .from('cart_items')
+        .select('*')
+        .eq('user_id', user.id)
+        .eq('product_id', product.id)
+        .maybeSingle();
 
-		if (alreadyCart) {
-			const updatedCart = cart.map((item) => {
-				if (item.id === product.id) {
-					if (item.quantity >= product.stock) {
-						alert('Maximum available stock reached');
-						return item;
-					}
+    	if (fetchError) {
+        alert(fetchError.message);
+        return;
+    	}
 
-					return {
-						...item,
-						quantity: item.quantity + 1,
-					};
-				}
+    	// If product already exists, increase its quantity
+    	if (existingItem) {
+        if (existingItem.quantity >= product.stock) {
+            alert('Maximum available stock reached');
+            return;
+        }
 
-				return item;
-			});
+        const { error } = await supabase
+            .from('cart_items')
+            .update({
+                quantity: existingItem.quantity + 1,
+            })
+            .eq('id', existingItem.id);
 
-			setCart(updatedCart);
-			return;
-		}
+        if (error) {
+            alert(error.message);
+            return;
+        }
+   		 } else {
+        // If product doesn't exist, insert a new record
+        if (product.stock < 1) {
+            alert('This product is out of stock.');
+            return;
+        }
 
-		const newItem = {
-			...product,
-			quantity: 1,
-		};
-		setCart([...cart, newItem]);
-	};
+        const { error } = await supabase
+            .from('cart_items')
+            .insert({
+                user_id: user.id,
+                product_id: product.id,
+                quantity: 1,
+            });
+
+        if (error) {
+            alert(error.message);
+            return;
+        }
+    }
+
+    // Fetch updated cart from Supabase
+    const updatedCart = await fetchCart(user.id);
+    setCart(updatedCart);
+};
+	
 
 	const increaseQuantity = (productId) => {
 		const updatedCart = cart.map((item) => {
@@ -139,17 +174,9 @@ function App() {
 		setCart(updatedCart);
 	};
 
-	useEffect(() => {
-		localStorage.setItem('cart', JSON.stringify(cart));
-	}, [cart]);
-
 	const cartCount = cart.reduce((total, item) => {
 		return total + item.quantity;
 	}, 0);
-
-	useEffect(() => {
-		localStorage.setItem('wishlist', JSON.stringify(wishlist));
-	}, [wishlist]);
 
 	useEffect(() => {
 		const checkSession = async () => {
@@ -177,6 +204,28 @@ function App() {
 			authListener.subscription.unsubscribe();
 		};
 	}, []);
+
+	useEffect(() => {
+		if (isAuthLoading || !user) {
+			return;
+		}
+
+		let ignore = false;
+
+		const loadCart = async () => {
+			const cartProducts = await fetchCart(user.id);
+
+			if (!ignore) {
+				setCart(cartProducts);
+			}
+		};
+
+		loadCart();
+
+		return () => {
+			ignore = true;
+		};
+	}, [user, isAuthLoading]);
 
 	return (
 		<div className="app-layout">
