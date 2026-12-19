@@ -56,3 +56,19 @@
     }
 
 }
+
+.auth-links .nav-link {
+    display: inline-block;
+    background-color: #2563eb;
+    color: white;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.auth-links .nav-link:hover {
+    background-color: #1d4ed8;
+}

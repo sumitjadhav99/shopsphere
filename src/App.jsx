@@ -13,6 +13,8 @@ import { useState, useEffect } from 'react';
 import { supabase } from './lib/supabase.js';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import getProductById from './utils/getProductById';
+import CheckoutPage from './pages/CheckoutPage.jsx';
+import MyOrders from './pages/MyOrders.jsx'
 
 function App() {
 	const [cart, setCart] = useState([]);
@@ -231,6 +233,21 @@ function App() {
 		setCart(updatedCart);
 	};
 
+	const clearCart = async () => {
+		const { error } = await supabase
+			.from('cart_items')
+			.delete()
+			.eq('user_id', user.id)
+		
+		if (error) {
+			alert(error.message);
+			return false;
+		}
+
+		setCart([]);
+		return true;
+	}
+
 	const cartCount = cart.reduce((total, item) => {
 		return total + item.quantity;
 	}, 0);
@@ -364,6 +381,16 @@ function App() {
 							}
 						/>
 						<Route
+							path="/checkout"
+							element={
+								<ProtectedRoute
+									user={user}
+									isAuthLoading={isAuthLoading}>
+									<CheckoutPage cart={cart} user={user} clearCart={clearCart} />
+								</ProtectedRoute>
+							}
+						/>
+						<Route
 							path="/wishlist"
 							element={
 								<ProtectedRoute
@@ -372,6 +399,18 @@ function App() {
 									<WishlistPage
 										wishlist={wishlist}
 										toggleWishlist={toggleWishlist}
+									/>
+								</ProtectedRoute>
+							}
+						/>
+						<Route
+							path="/my-orders"
+							element={
+								<ProtectedRoute
+									user={user}
+									isAuthLoading={isAuthLoading}>
+									<MyOrders
+										user={user}
 									/>
 								</ProtectedRoute>
 							}

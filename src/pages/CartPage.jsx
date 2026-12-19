@@ -1,11 +1,15 @@
 import '../styles/CartPage.css';
+import { useNavigate } from 'react-router-dom';
 
 const CartPage = ({ cart, increaseQuantity, decreaseQuantity }) => {
 	const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-
+	
+	const navigate = useNavigate()
+	
 	if (cart.length === 0) {
 		return <h2 className="empty-cart">Your cart is empty</h2>;
 	}
+
 
 	return (
 		<>
@@ -28,6 +32,7 @@ const CartPage = ({ cart, increaseQuantity, decreaseQuantity }) => {
 				</div>
 			))}
 			<h2 className="cart-total">Total : ₹{total}</h2>
+			<button onClick={() => navigate('/checkout')}>Proceed to Checkout</button>
 		</>
 	);
 };

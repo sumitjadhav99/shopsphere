@@ -71,6 +71,11 @@ const Navbar = ({ cartCount, user }) => {
 								Wishlist
 							</Link>
 						</li>
+						{user && (
+							<li>
+								<Link to='/my-orders' className='nav-link'>My Orders</Link>
+							</li>
+						)}
 					</ul>
 				</div>
 
